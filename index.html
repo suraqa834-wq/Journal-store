@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ur">
 <head>
@@ -135,7 +134,7 @@
   </div>
   <div class="hdr-right">
     <span class="timer-pill" id="shiftTimer">24h Shift: 23:59:59</span>
-    <button class="btn btn-ghost" onclick="openAdmin()">Admin (1–10)</button>
+    <button class="btn btn-ghost" onclick="openAdmin()">Admin Panel</button>
   </div>
 </header>
 
@@ -239,9 +238,9 @@
     </div>
 
     <div id="loginView">
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Password darj karein (Default: <strong>12345678910</strong>):</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Admin access ke liye password darj karein:</p>
       <div style="display:flex; gap:8px;">
-        <input type="password" id="passField" placeholder="1 to 10 password" onkeydown="if(event.key==='Enter') checkPass()">
+        <input type="password" id="passField" placeholder="Admin password" onkeydown="if(event.key==='Enter') checkPass()">
         <button class="btn btn-gold" onclick="checkPass()">Unlock</button>
       </div>
       <p id="passErr" style="color:var(--red); font-size:0.75rem; margin-top:6px; display:none;">Ghalat password!</p>
@@ -269,9 +268,9 @@
         </div>
       </div>
     </div>
-  </div> 
+  </div>
 </div>
-  <script>
+<script>
   const DEF_PASS = "12345678910";
   let db = JSON.parse(localStorage.getItem("al_madina_vvip_galla_v3")) || {
     pass: DEF_PASS,
@@ -464,5 +463,3 @@
 </script>
 </body>
 </html>
-
-  
