@@ -3,268 +3,403 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Al-Madina General Store — VVIP Smart Galla & POS</title>
+<title>Al Madina Store POS — History, Calendar & Vendor System</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #070b12;
-    --surface: #101724;
-    --surface-2: #172133;
-    --border: #25344f;
-    --text: #f8fafc;
-    --muted: #94a3b8;
+    --bg: #0b0a09;
+    --surface: #161310;
+    --surface-2: #211c17;
+    --border: #362d24;
+    --text: #faf7f2;
+    --muted: #b0a395;
     --gold: #f59e0b;
-    --gold-2: #d97706;
-    --green: #10b981;
-    --blue: #3b82f6;
-    --red: #ef4444;
+    --gold-dark: #d97706;
+    --emerald: #10b981;
+    --sky: #38bdf8;
+    --rose: #f43f5e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 36px; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
 
-  header {
-    background: linear-gradient(135deg, #070b12 0%, #101724 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  .frame {
+    max-width: 440px; margin: 0 auto; min-height: 100vh;
+    background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  }
+
+  /* Lock Screen */
+  .lock-screen {
+    position: fixed; inset: 0; background: rgba(7, 6, 5, 0.97);
+    z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lock-screen.active { display: flex; }
+  .lock-card {
+    background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.5);
+    border-radius: 16px; max-width: 390px; width: 100%; padding: 22px 18px; text-align: center;
+  }
+  .lock-pill {
+    display: inline-block; background: rgba(244, 63, 94, 0.16); color: var(--rose);
+    border: 1px solid rgba(244, 63, 94, 0.4); border-radius: 999px;
+    padding: 3px 10px; font-size: 0.68rem; font-weight: 800; margin-bottom: 10px;
+  }
+  .lock-card h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+  .lock-card p { color: var(--muted); font-size: 0.8rem; margin-bottom: 12px; line-height: 1.5; }
+  .upgrade-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 14px;
+  }
+  .upgrade-box small { display: block; color: var(--muted); font-size: 0.68rem; margin-bottom: 3px; }
+  .upgrade-box strong { display: block; color: var(--gold); font-size: 0.94rem; font-weight: 800; }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(135deg, #120f0c 0%, #201a14 100%);
+    border-bottom: 1px solid var(--border); padding: 11px 12px;
     position: sticky; top: 0; z-index: 40;
   }
-  .brand h1 { font-size: 1.05rem; font-weight: 800; color: var(--gold); letter-spacing: 0.3px; }
-  .brand p { font-size: 0.72rem; color: var(--muted); }
-  .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .timer-pill {
+  .app-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .brand h1 { font-size: 0.96rem; font-weight: 800; color: var(--gold); line-height: 1.2; }
+  .brand p { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .header-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .chip {
     background: var(--surface-2); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; color: var(--gold); font-weight: 700;
+    padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: var(--gold);
   }
+  .chip.locked { border-color: var(--rose); color: var(--rose); }
+
   .btn {
-    padding: 7px 11px; border: none; border-radius: 8px; font-weight: 700;
-    cursor: pointer; font-size: 0.78rem; transition: 0.15s;
+    padding: 6px 10px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; font-size: 0.72rem; transition: 0.14s;
   }
-  .btn-gold { background: var(--gold); color: #090d16; }
-  .btn-gold:hover { background: var(--gold-2); }
-  .btn-green { background: var(--green); color: #042016; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-red { background: var(--red); color: #fff; }
+  .btn-gold { background: var(--gold); color: #1b1102; }
+  .btn-emerald { background: var(--emerald); color: #052218; }
+  .btn-sky { background: var(--sky); color: #051926; }
+  .btn-rose { background: var(--rose); color: #fff; }
   .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-  .wrap { max-width: 1140px; margin: 14px auto; padding: 0 12px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-  @media(max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  .stat {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  .content { padding: 10px; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px;
   }
-  .stat small { font-size: 0.68rem; color: var(--muted); display: block; }
-  .stat strong { font-size: 1.15rem; font-weight: 800; margin-top: 3px; display: block; }
+  .kpi small { font-size: 0.64rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
+  .kpi strong { font-size: 1.04rem; font-weight: 800; margin-top: 3px; display: block; }
   .c-gold { color: var(--gold); }
-  .c-green { color: var(--green); }
-  .c-blue { color: var(--blue); }
-  .c-red { color: var(--red); }
+  .c-em { color: var(--emerald); }
+  .c-sky { color: var(--sky); }
+  .c-rose { color: var(--rose); }
 
-  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
-  @media(max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
-  .panel-title {
-    font-size: 0.92rem; font-weight: 800; color: var(--gold);
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px;
   }
+  .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+  .card-title h2 { font-size: 0.85rem; font-weight: 800; color: var(--gold); }
 
-  .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
-  @media(max-width: 520px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
-  .cat-tile {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
-    padding: 7px 5px; text-align: center; cursor: pointer; transition: 0.15s;
+  /* Compact Category Icons */
+  .cat-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .cat-ico-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 8px 6px; cursor: pointer; text-align: center;
   }
-  .cat-tile:hover { border-color: var(--gold); background: #202e47; }
-  .cat-ico { font-size: 1rem; display: block; line-height: 1.1; }
-  .cat-lbl { font-size: 0.69rem; font-weight: 700; margin-top: 3px; display: block; }
+  .cat-ico-btn.active { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: var(--gold); }
+  .cat-ico-btn .ico { font-size: 1.05rem; display: block; line-height: 1.15; }
+  .cat-ico-btn .lbl { font-size: 0.7rem; font-weight: 800; display: block; margin-top: 3px; }
 
-  .entry-box {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px;
-  }
-  .entry-row { display: grid; grid-template-columns: 1.4fr 0.7fr 1fr auto; gap: 6px; }
-  @media(max-width: 520px) { .entry-row { grid-template-columns: 1fr 1fr; } }
+  .entry-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 8px; }
+  .f-row { margin-bottom: 8px; }
+  .f-row:last-child { margin-bottom: 0; }
+  .f-row label { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+
   input, select {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    padding: 8px 9px; border-radius: 7px; font-size: 0.82rem; width: 100%;
+    padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; width: 100%;
   }
   input:focus, select:focus { outline: none; border-color: var(--gold); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-  th { text-align: left; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--border); font-size: 0.72rem; }
-  td { padding: 7px 6px; border-bottom: 1px solid rgba(37,52,79,0.6); }
-  .badge { padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
-  .b-cash { background: rgba(16,185,129,0.16); color: var(--green); }
-  .b-online { background: rgba(59,130,246,0.16); color: var(--blue); }
-  .b-udhaar { background: rgba(239,68,68,0.16); color: var(--red); }
-
-  .checkout {
-    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 8px;
+  .qty-stepper { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+  .step-btn {
+    height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 1.05rem; font-weight: 800; cursor: pointer;
   }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .total-bar {
+  .step-btn.plus { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: var(--emerald); }
+  .step-btn.minus { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.4); color: var(--rose); }
+  .qty-input { text-align: center; font-weight: 800; font-size: 0.88rem; }
+
+  .amt-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+  .amt-chip {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--emerald);
+    padding: 5px 3px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+  }
+
+  .sum-strip {
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 8px;
   }
-  .total-bar span { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-  .total-bar strong { font-size: 1.15rem; color: var(--gold); font-weight: 800; }
+  .sum-strip small { font-size: 0.66rem; color: var(--muted); display: block; }
+  .sum-strip strong { font-size: 0.92rem; font-weight: 800; }
 
+  .pay-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cash-btn { padding: 10px 8px; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 800; cursor: pointer; background: var(--emerald); color: #052218; }
+  .udhar-btn { padding: 10px 8px; border: none; border-radius: 9px; font-size: 0.84rem; font-weight: 800; cursor: pointer; background: var(--rose); color: #fff; }
+
+  /* Calendar & History Bar */
+  .cal-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .cal-bar input[type="date"] { width: auto; flex: 1; min-width: 130px; padding: 6px 8px; font-size: 0.74rem; }
+
+  .filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .fl-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+  }
+  .fl-btn.active { background: var(--gold); color: #1b1102; border-color: var(--gold); }
+
+  .row-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 7px;
+  }
+  .row-item strong { font-size: 0.8rem; display: block; }
+  .row-item span { font-size: 0.68rem; color: var(--muted); }
+  .pill { padding: 2px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; display: inline-block; margin-top: 2px; }
+  .p-cash { background: rgba(16,185,129,0.16); color: var(--emerald); }
+  .p-udhar { background: rgba(244,63,94,0.16); color: var(--rose); }
+  .p-vendor { background: rgba(56,189,248,0.16); color: var(--sky); }
+
+  /* Admin Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(2,6,14,0.84);
-    display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100;
+    position: fixed; inset: 0; background: rgba(4, 3, 2, 0.9);
+    display: none; align-items: center; justify-content: center; padding: 10px; z-index: 350;
   }
-  .modal-bg.show { display: flex; }
+  .modal-bg.open { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
-    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; padding: 16px;
+    background: var(--surface); border: 1px solid var(--gold); border-radius: 13px;
+    width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 13px;
   }
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
-  .tab { background: var(--surface-2); color: var(--muted); border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-  .tab.active { background: var(--gold); color: #090d16; }
-  .sec { display: none; }
-  .sec.active { display: block; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 7px; margin-bottom: 10px; }
+  .tab { background: var(--surface-2); color: var(--muted); border: none; padding: 5px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--gold); color: #1b1102; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .ctrl-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>AL-MADINA GENERAL STORE</h1>
-    <p>VVIP Smart Galla • Cash, Online & Udhaar Khata</p>
+<!-- Subscription Lock Screen -->
+<div class="lock-screen" id="lockOverlay">
+  <div class="lock-card">
+    <span class="lock-pill">SUBSCRIPTION LOCKED</span>
+    <h2>آپ کی سبسکرپشن ختم ہو گئی ہے</h2>
+    <p><span id="lockStoreName">Al Madina Store</span> کا ٹائمر یا سبسکرپشن پیریڈ مکمل ہو چکا ہے یا لاک فعال کر دیا گیا ہے۔</p>
+    <div class="upgrade-box">
+      <small>سبسکرپشن تجدید / اپ گریڈ کے لیے رابطہ کریں</small>
+      <strong>03231224080 پر میسج کریں فار اپ گریڈ</strong>
+    </div>
+    <button class="btn btn-gold" onclick="openAdmin()">Admin Unlock</button>
   </div>
-  <div class="hdr-right">
-    <span class="timer-pill" id="shiftTimer">24h Shift: 23:59:59</span>
-    <button class="btn btn-ghost" onclick="openAdmin()">Admin Panel</button>
-  </div>
-</header>
+</div>
 
-<div class="wrap">
-  <div class="stats">
-    <div class="stat"><small>Aaj Ka Total Galla</small><strong class="c-gold" id="sTotal">Rs. 0</strong></div>
-    <div class="stat"><small>Cash Galla</small><strong class="c-green" id="sCash">Rs. 0</strong></div>
-    <div class="stat"><small>Online (JazzCash/EP)</small><strong class="c-blue" id="sOnline">Rs. 0</strong></div>
-    <div class="stat"><small>Baqaya Udhaar</small><strong class="c-red" id="sUdhaar">Rs. 0</strong></div>
-  </div>
+<div class="frame">
+  <header class="app-header">
+    <div class="app-top">
+      <div class="brand">
+        <h1 id="headerStoreName">AL MADINA STORE POS</h1>
+        <p id="headerStoreSub">Grocery • General • Stationery • Vendors</p>
+      </div>
+      <button class="btn btn-ghost" onclick="openAdmin()">Admin</button>
+    </div>
+    <div class="header-meta">
+      <span class="chip" id="timerChip">Timer: 24:00:00 • Active</span>
+      <span class="chip" style="color:var(--sky);" id="activeDateChip">Date: --</span>
+    </div>
+  </header>
 
-  <div class="grid">
-    <div class="panel">
-      <div class="panel-title">
-        <span>Naya Bill / Galla Entry</span>
-        <button class="btn btn-ghost" style="padding:4px 8px; font-size:0.7rem;" onclick="clearBill()">Clear</button>
+  <div class="content">
+    <!-- Selected Date Summary -->
+    <div class="kpi-grid">
+      <div class="kpi"><small>Selected Date Sale</small><strong class="c-gold" id="kTotal">Rs. 0</strong></div>
+      <div class="kpi"><small>Cash Sale</small><strong class="c-em" id="kCash">Rs. 0</strong></div>
+      <div class="kpi"><small>Udhar Sale</small><strong class="c-rose" id="kUdhar">Rs. 0</strong></div>
+      <div class="kpi"><small>Vendor Bills</small><strong class="c-sky" id="kVendor">Rs. 0</strong></div>
+    </div>
+
+    <!-- Category Icons & Fast Billing -->
+    <div class="card">
+      <div class="card-title">
+        <h2>Icon Tap Karein & Bill Banayein</h2>
+        <button class="btn btn-ghost" style="padding:3px 7px; font-size:0.66rem;" onclick="resetEntry()">Reset</button>
       </div>
 
-      <div class="cat-grid">
-        <div class="cat-tile" onclick="pickCat('Ration Samaan')">
-          <span class="cat-ico">🌾</span><span class="cat-lbl">Ration</span>
-        </div>
-        <div class="cat-tile" onclick="pickCat('Cold Drink / Pepsi')">
-          <span class="cat-ico">🥤</span><span class="cat-lbl">Cold Drink</span>
-        </div>
-        <div class="cat-tile" onclick="pickCat('General Samaan')">
-          <span class="cat-ico">🛒</span><span class="cat-lbl">General</span>
-        </div>
-        <div class="cat-tile" onclick="pickCat('Stationery')">
-          <span class="cat-ico">✏️</span><span class="cat-lbl">Stationery</span>
-        </div>
-        <div class="cat-tile" onclick="pickCat('Koi Bhi Raqam')">
-          <span class="cat-ico">💵</span><span class="cat-lbl">Direct Rs.</span>
-        </div>
+      <div class="cat-icons">
+        <button type="button" class="cat-ico-btn active" onclick="pickCat('Grocery', this)">
+          <span class="ico">🛒</span><span class="lbl">Grocery</span>
+        </button>
+        <button type="button" class="cat-ico-btn" onclick="pickCat('General Samaan', this)">
+          <span class="ico">🧴</span><span class="lbl">General</span>
+        </button>
+        <button type="button" class="cat-ico-btn" onclick="pickCat('Stationery', this)">
+          <span class="ico">✏️</span><span class="lbl">Stationery</span>
+        </button>
+        <button type="button" class="cat-ico-btn" onclick="pickCat('Bakery & Dairy', this)">
+          <span class="ico">🍞</span><span class="lbl">Bakery</span>
+        </button>
+        <button type="button" class="cat-ico-btn" onclick="pickCat('Cold Drinks', this)">
+          <span class="ico">🥤</span><span class="lbl">Drinks</span>
+        </button>
+        <button type="button" class="cat-ico-btn" onclick="pickCat('Khulla / Other', this)">
+          <span class="ico">📦</span><span class="lbl">Other</span>
+        </button>
       </div>
 
       <div class="entry-box">
-        <div class="entry-row">
-          <input type="text" id="pName" placeholder="Samaan / Category">
-          <input type="number" id="pQty" value="1" min="1" placeholder="Qty">
-          <input type="number" id="pRate" placeholder="Raqam Rs." min="0">
-          <button class="btn btn-gold" onclick="addLine()">+ Add</button>
-        </div>
-      </div>
-
-      <div style="max-height:175px; overflow-y:auto;">
-        <table>
-          <thead>
-            <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th><th></th></tr>
-          </thead>
-          <tbody id="billRows">
-            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Upar category ya Rs. daal kar Add dabayein</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="checkout">
-        <div class="total-bar">
-          <span>Bill Total:</span>
-          <strong id="billTotal">Rs. 0</strong>
+        <div class="f-row">
+          <label><span>Naam (Optional)</span><span style="color:var(--gold);">Optional</span></label>
+          <input type="text" id="itemName" placeholder="Optional item / customer naam">
         </div>
 
-        <div class="two-col">
-          <select id="pMode">
-            <option value="Cash">Cash (Galla)</option>
-            <option value="Online">Online (EasyPaisa / JazzCash)</option>
-            <option value="Udhaar">Udhaar (Khata)</option>
-          </select>
-          <input type="text" id="pCust" placeholder="Customer Naam (Udhaar ke liye)">
-        </div>
-
-        <div class="two-col">
-          <input type="number" id="pGiven" placeholder="Customer Ne Diye Rs." oninput="calcWapsi()">
-          <div style="background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:6px 9px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.72rem; color:var(--muted);">Wapsi:</span>
-            <strong id="pWapsi" style="font-size:0.9rem; color:var(--green);">Rs. 0</strong>
+        <div class="f-row">
+          <label><span>Qty (+ / -)</span><span id="selectedCatLabel" style="color:var(--gold); font-weight:700;">Grocery</span></label>
+          <div class="qty-stepper">
+            <button type="button" class="step-btn minus" onclick="stepQty(-1)">−</button>
+            <input type="number" id="itemQty" class="qty-input" min="1" value="1" oninput="updateSummary()">
+            <button type="button" class="step-btn plus" onclick="stepQty(1)">+</button>
           </div>
         </div>
 
-        <button class="btn btn-green" style="padding:10px; font-size:0.88rem;" onclick="saveBill()">Bill Save Karein</button>
+        <div class="f-row">
+          <label><span>Price (Rs.)</span><span>Tap ya type</span></label>
+          <input type="number" id="itemPrice" min="0" placeholder="Price Rs." oninput="updateSummary()">
+          <div class="amt-chips">
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(50, false)">Rs. 50</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(100, false)">Rs. 100</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(500, false)">Rs. 500</button>
+            <button type="button" class="amt-chip" onclick="setOrAddPrice(50, true)">+50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sum-strip">
+        <div><small>Total</small><strong class="c-gold" id="liveTotal">Rs. 0</strong></div>
+        <div style="text-align:right;"><small>Selected</small><strong style="font-size:0.78rem; color:var(--sky);" id="liveCatText">Grocery • 1x</strong></div>
+      </div>
+
+      <div class="pay-actions">
+        <button type="button" class="cash-btn" onclick="saveBill('Cash')">Cash</button>
+        <button type="button" class="udhar-btn" onclick="saveBill('Udhar')">Udhar</button>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title"><span>Aaj Ki Sales & Udhaar History</span></div>
-      <div style="max-height:395px; overflow-y:auto;">
-        <table>
-          <thead><tr><th>Customer / Waqt</th><th>Mode</th><th>Raqam</th><th></th></tr></thead>
-          <tbody id="historyRows"></tbody>
-        </table>
+    <!-- Vendor System (Supplier / Maal Khareed) -->
+    <div class="card">
+      <div class="card-title">
+        <h2>Vendor / Maal Khareed System</h2>
       </div>
+      <div class="f-row">
+        <input type="text" id="vendorName" placeholder="Vendor naam (e.g. Distributor / Wholesaler)">
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <input type="number" id="vendorAmt" min="0" placeholder="Bill Rs.">
+        <select id="vendorStatus">
+          <option value="Paid">Paid (Cash)</option>
+          <option value="Due">Vendor Udhar / Due</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-sky" style="width:100%;" onclick="saveVendorBill()">Vendor Entry Save Karein</button>
+    </div>
+
+    <!-- Calendar & History Section -->
+    <div class="card">
+      <div class="card-title">
+        <h2>Calendar & Daily History</h2>
+      </div>
+      <div class="cal-bar">
+        <input type="date" id="historyDate" onchange="onDateChange()">
+        <button type="button" class="btn btn-ghost" onclick="jumpDays(0)">Aaj</button>
+        <button type="button" class="btn btn-ghost" onclick="jumpDays(-1)">Kal</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="fl-btn active" onclick="setFilter('ALL', this)">Sab</button>
+        <button class="fl-btn" onclick="setFilter('Cash', this)">Cash</button>
+        <button class="fl-btn" onclick="setFilter('Udhar', this)">Udhar</button>
+        <button class="fl-btn" onclick="setFilter('Vendor', this)">Vendors</button>
+      </div>
+      <div id="historyList"></div>
     </div>
   </div>
 </div>
 
+<!-- Single Admin Modal -->
 <div class="modal-bg" id="adminModal">
   <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong style="color:var(--gold); font-size:0.95rem;">VVIP Admin Panel</strong>
-      <button class="btn btn-ghost" onclick="closeAdmin()">Band ✕</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold); font-size:0.9rem;">Admin Panel</strong>
+      <button class="btn btn-ghost" onclick="closeAdmin()">✕</button>
     </div>
 
-    <div id="loginView">
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Admin access ke liye password darj karein:</p>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="passField" placeholder="Admin password" onkeydown="if(event.key==='Enter') checkPass()">
-        <button class="btn btn-gold" onclick="checkPass()">Unlock</button>
+    <div id="adminAuth">
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="adminPass" placeholder="Password" onkeydown="if(event.key==='Enter') loginAdmin()">
+        <button class="btn btn-gold" onclick="loginAdmin()">Unlock</button>
       </div>
-      <p id="passErr" style="color:var(--red); font-size:0.75rem; margin-top:6px; display:none;">Ghalat password!</p>
+      <p id="adminErr" style="color:var(--rose); font-size:0.72rem; margin-top:6px; display:none;">Ghalat password</p>
     </div>
 
-    <div id="dashView" style="display:none;">
+    <div id="adminControls" style="display:none;">
       <div class="tabs">
-        <button class="tab active" onclick="openTab('tKhata', this)">Udhaar Khata</button>
-        <button class="tab" onclick="openTab('tBackup', this)">Password & Backup</button>
+        <button class="tab active" onclick="switchTab('pLock', this)">Timer & Lock</button>
+        <button class="tab" onclick="switchTab('pShop', this)">Shop Name</button>
+        <button class="tab" onclick="switchTab('pData', this)">Udhar & Vendor</button>
+        <button class="tab" onclick="switchTab('pSec', this)">Pass & Backup</button>
       </div>
-      <div id="tKhata" class="sec active">
-        <table>
-          <thead><tr><th>Customer</th><th>Date</th><th>Baqaya</th><th>Action</th></tr></thead>
-          <tbody id="khataRows"></tbody>
-        </table>
-      </div>
-      <div id="tBackup" class="sec">
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input type="text" id="newPassInput" placeholder="Naya admin password">
-          <button class="btn btn-blue" onclick="saveNewPass()">Save Pass</button>
+
+      <div id="pLock" class="pane active">
+        <div class="ctrl-card">
+          <p style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;" id="adminTimerInfo">Remaining: --:--:--</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-emerald" onclick="start24h()">24h Timer Start</button>
+            <button class="btn btn-rose" onclick="doLock()">Lock</button>
+            <button class="btn btn-sky" onclick="doUnlock()">Unlock</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn btn-emerald" onclick="addMonths(1)">+1 Month</button>
+            <button class="btn btn-rose" onclick="addMonths(-1)">-1 Month</button>
+            <button class="btn btn-emerald" onclick="addMonths(2)">+2 Months</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sky" onclick="setActive(true)">Sub ON</button>
+            <button class="btn btn-rose" onclick="setActive(false)">Sub OFF</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-green" onclick="dlBackup()">Backup (.JSON)</button>
-          <button class="btn btn-red" onclick="resetShift()">24h Reset</button>
+      </div>
+
+      <div id="pShop" class="pane">
+        <div class="ctrl-card">
+          <div class="f-row"><label>Store Name</label><input type="text" id="editName"></div>
+          <div class="f-row"><label>Subtitle</label><input type="text" id="editSub"></div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn btn-emerald" onclick="saveName()">Save</button>
+            <button class="btn btn-ghost" onclick="resetName()">Default</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pData" class="pane">
+        <div id="adminDataList"></div>
+      </div>
+
+      <div id="pSec" class="pane">
+        <div class="ctrl-card">
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="newPass" placeholder="New password">
+            <button class="btn btn-sky" onclick="changePass()">Save</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-emerald" onclick="backupData()">Backup (.JSON)</button>
+            <button class="btn btn-rose" onclick="wipeAll()">Wipe All</button>
+          </div>
         </div>
       </div>
     </div>
@@ -272,194 +407,380 @@
 </div>
 <script>
   const DEF_PASS = "12345678910";
-  let db = JSON.parse(localStorage.getItem("al_madina_vvip_galla_v3")) || {
+  const DEF_NAME = "AL MADINA STORE POS";
+  const DEF_SUB = "Grocery • General • Stationery • Vendors";
+  const H24 = 24 * 60 * 60 * 1000;
+  const MO = 30 * 24 * 60 * 60 * 1000;
+
+  function todayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  let curCat = "Grocery";
+  let curFilter = "ALL";
+  let selectedDate = todayStr(0);
+
+  let app = JSON.parse(localStorage.getItem("al_madina_pos_v3")) || {
     pass: DEF_PASS,
-    shiftStart: Date.now(),
-    bills: []
+    name: DEF_NAME,
+    sub: DEF_SUB,
+    subActive: true,
+    locked: false,
+    expiresAt: Date.now() + H24,
+    sales: [],
+    vendors: []
   };
-  let lines = [];
 
-  function persist() {
-    localStorage.setItem("al_madina_vvip_galla_v3", JSON.stringify(db));
-    render();
+  function saveState() {
+    localStorage.setItem("al_madina_pos_v3", JSON.stringify(app));
+    renderAll();
   }
 
-  function tickTimer() {
-    const elapsed = Math.floor((Date.now() - db.shiftStart) / 1000);
-    const rem = Math.max(0, 86400 - (elapsed % 86400));
-    const h = String(Math.floor(rem / 3600)).padStart(2, "0");
-    const m = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
-    const s = String(rem % 60).padStart(2, "0");
-    document.getElementById("shiftTimer").textContent = `24h Shift: ${h}:${m}:${s}`;
-  }
-  setInterval(tickTimer, 1000);
-  tickTimer();
+  function applyBranding() {
+    const n = (app.name || DEF_NAME).trim();
+    const s = (app.sub || DEF_SUB).trim();
+    document.getElementById("headerStoreName").textContent = n.toUpperCase();
+    document.getElementById("headerStoreSub").textContent = s;
+    document.getElementById("lockStoreName").textContent = n;
+    document.title = n;
 
-  function pickCat(label) {
-    document.getElementById("pName").value = label;
-    document.getElementById("pRate").focus();
+    const en = document.getElementById("editName");
+    const es = document.getElementById("editSub");
+    if (en && document.activeElement !== en) en.value = n;
+    if (es && document.activeElement !== es) es.value = s;
   }
 
-  function addLine() {
-    const name = document.getElementById("pName").value.trim() || "Galla Item";
-    const qty = parseFloat(document.getElementById("pQty").value) || 1;
-    const rate = parseFloat(document.getElementById("pRate").value) || 0;
-    if (rate <= 0) return alert("Raqam (Rs.) likhein.");
-    lines.push({ name, qty, rate });
-    document.getElementById("pName").value = "";
-    document.getElementById("pQty").value = "1";
-    document.getElementById("pRate").value = "";
-    renderLines();
+  function saveName() {
+    const nn = document.getElementById("editName").value.trim();
+    const ns = document.getElementById("editSub").value.trim();
+    if (!nn) return;
+    app.name = nn;
+    if (ns) app.sub = ns;
+    saveState();
   }
 
-  function clearBill() {
-    lines = [];
-    document.getElementById("pGiven").value = "";
-    renderLines();
+  function resetName() {
+    app.name = DEF_NAME;
+    app.sub = DEF_SUB;
+    saveState();
   }
 
-  function renderLines() {
-    const tb = document.getElementById("billRows");
-    if (!lines.length) {
-      tb.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Upar category ya Rs. daal kar Add dabayein</td></tr>`;
+  function isLocked() {
+    if (!app.subActive || app.locked) return true;
+    if (app.expiresAt && Date.now() >= app.expiresAt) return true;
+    return false;
+  }
+
+  function fmtLeft(ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(sec / 86400);
+    const h = String(Math.floor((sec % 86400) / 3600)).padStart(2, "0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return d > 0 ? `${d}d ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+  }
+
+  function updateClockAndLock() {
+    const locked = isLocked();
+    const overlay = document.getElementById("lockOverlay");
+    const chip = document.getElementById("timerChip");
+    const info = document.getElementById("adminTimerInfo");
+
+    if (locked) {
+      overlay.classList.add("active");
+      chip.textContent = "Locked";
+      chip.classList.add("locked");
+      if (info) info.textContent = "Status: LOCKED • 03231224080 پر میسج کریں فار اپ گریڈ";
     } else {
-      tb.innerHTML = lines.map((l, idx) => `
-        <tr>
-          <td>${l.name}</td>
-          <td>${l.qty}</td>
-          <td>Rs.${l.rate}</td>
-          <td><strong>Rs.${Math.round(l.qty * l.rate)}</strong></td>
-          <td><button class="btn btn-ghost" style="padding:2px 6px; color:var(--red);" onclick="lines.splice(${idx},1);renderLines();">✕</button></td>
-        </tr>
-      `).join("");
+      overlay.classList.remove("active");
+      chip.classList.remove("locked");
+      const left = fmtLeft((app.expiresAt || (Date.now() + H24)) - Date.now());
+      chip.textContent = `Timer: ${left}`;
+      if (info) info.textContent = `Remaining: ${left}`;
     }
-    const tot = lines.reduce((a, b) => a + Math.round(b.qty * b.rate), 0);
-    document.getElementById("billTotal").textContent = "Rs. " + tot.toLocaleString();
-    calcWapsi();
+  }
+  setInterval(updateClockAndLock, 1000);
+  updateClockAndLock();
+
+  function pickCat(cat, btn) {
+    curCat = cat;
+    document.querySelectorAll(".cat-ico-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("selectedCatLabel").textContent = cat;
+    updateSummary();
   }
 
-  function calcWapsi() {
-    const tot = lines.reduce((a, b) => a + Math.round(b.qty * b.rate), 0);
-    const given = parseFloat(document.getElementById("pGiven").value) || 0;
-    const wapsi = given > tot ? given - tot : 0;
-    document.getElementById("pWapsi").textContent = "Rs. " + wapsi.toLocaleString();
+  function stepQty(delta) {
+    const inp = document.getElementById("itemQty");
+    inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
+    updateSummary();
   }
 
-  function saveBill() {
-    if (!lines.length) return alert("Pehle item ya raqam add karein.");
-    const tot = lines.reduce((a, b) => a + Math.round(b.qty * b.rate), 0);
-    const mode = document.getElementById("pMode").value;
-    let cust = document.getElementById("pCust").value.trim();
-    if (mode === "Udhaar" && !cust) return alert("Udhaar ke liye Customer ka naam zaroori hai.");
-    if (!cust) cust = "Walk-in";
+  function setOrAddPrice(val, isAdd) {
+    const inp = document.getElementById("itemPrice");
+    const cur = parseFloat(inp.value) || 0;
+    inp.value = isAdd ? (cur + val) : val;
+    updateSummary();
+  }
 
-    db.bills.unshift({
+  function updateSummary() {
+    const qty = Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1);
+    const price = parseFloat(document.getElementById("itemPrice").value) || 0;
+    const total = Math.round(qty * price);
+    document.getElementById("liveTotal").textContent = "Rs. " + total.toLocaleString();
+    document.getElementById("liveCatText").textContent = `${curCat} • ${qty}x`;
+  }
+
+  function resetEntry() {
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemQty").value = "1";
+    document.getElementById("itemPrice").value = "";
+    updateSummary();
+  }
+
+  function saveBill(mode) {
+    if (isLocked()) return alert("آپ کی سبسکرپشن ختم ہو گئی ہے، 03231224080 پر میسج کریں فار اپ گریڈ۔");
+    const qty = Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1);
+    const price = parseFloat(document.getElementById("itemPrice").value) || 0;
+    if (price <= 0) return alert("Price darj karein.");
+    const customName = document.getElementById("itemName").value.trim();
+    const label = customName ? customName : curCat;
+    const total = Math.round(qty * price);
+    const dStr = todayStr(0);
+
+    app.sales.unshift({
       id: Date.now(),
+      date: dStr,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      date: new Date().toLocaleDateString(),
-      cust, mode, tot,
-      paid: mode !== "Udhaar"
+      cat: curCat,
+      label,
+      qty,
+      price,
+      total,
+      mode
     });
-    document.getElementById("pCust").value = "";
-    clearBill();
-    persist();
+    selectedDate = dStr;
+    document.getElementById("historyDate").value = dStr;
+    resetEntry();
+    saveState();
   }
 
-  function render() {
-    let cash = 0, online = 0, udhaar = 0;
-    db.bills.forEach(b => {
-      if (b.mode === "Cash") cash += b.tot;
-      else if (b.mode === "Online") online += b.tot;
-      else if (b.mode === "Udhaar") {
-        if (b.paid) cash += b.tot;
-        else udhaar += b.tot;
-      }
+  function saveVendorBill() {
+    if (isLocked()) return alert("آپ کی سبسکرپشن ختم ہو گئی ہے، 03231224080 پر میسج کریں فار اپ گریڈ۔");
+    const vName = document.getElementById("vendorName").value.trim() || "Vendor Bill";
+    const amt = parseFloat(document.getElementById("vendorAmt").value) || 0;
+    const status = document.getElementById("vendorStatus").value;
+    if (amt <= 0) return alert("Vendor bill amount darj karein.");
+    const dStr = todayStr(0);
+
+    app.vendors.unshift({
+      id: Date.now(),
+      date: dStr,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      vendor: vName,
+      total: Math.round(amt),
+      status
     });
-    document.getElementById("sTotal").textContent = "Rs. " + (cash + online).toLocaleString();
-    document.getElementById("sCash").textContent = "Rs. " + cash.toLocaleString();
-    document.getElementById("sOnline").textContent = "Rs. " + online.toLocaleString();
-    document.getElementById("sUdhaar").textContent = "Rs. " + udhaar.toLocaleString();
-
-    const hb = document.getElementById("historyRows");
-    hb.innerHTML = db.bills.length ? db.bills.map(b => {
-      const cls = b.mode === "Cash" ? "b-cash" : (b.mode === "Online" ? "b-online" : "b-udhaar");
-      return `<tr>
-        <td><strong>${b.cust}</strong><br><span style="font-size:0.68rem; color:var(--muted);">${b.time}</span></td>
-        <td><span class="badge ${cls}">${b.mode}</span></td>
-        <td><strong>Rs.${b.tot.toLocaleString()}</strong></td>
-        <td><button class="btn btn-ghost" style="padding:2px 6px; font-size:0.68rem; color:var(--red);" onclick="delBill(${b.id})">Del</button></td>
-      </tr>`;
-    }).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Abhi koi bill save nahi hua</td></tr>`;
-
-    const kb = document.getElementById("khataRows");
-    const uList = db.bills.filter(b => b.mode === "Udhaar");
-    kb.innerHTML = uList.length ? uList.map(b => `
-      <tr>
-        <td>${b.cust}</td>
-        <td>${b.date}</td>
-        <td>Rs.${b.tot.toLocaleString()}</td>
-        <td>${b.paid ? '<span class="badge b-cash">Wasool</span>' : `<button class="btn btn-green" style="padding:3px 8px; font-size:0.7rem;" onclick="markPaid(${b.id})">Wasool</button>`}</td>
-      </tr>
-    `).join("") : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi udhaar baqi nahi</td></tr>`;
+    document.getElementById("vendorName").value = "";
+    document.getElementById("vendorAmt").value = "";
+    selectedDate = dStr;
+    document.getElementById("historyDate").value = dStr;
+    saveState();
   }
 
-  function markPaid(id) {
-    const item = db.bills.find(x => x.id === id);
-    if (item) { item.paid = true; persist(); }
+  function onDateChange() {
+    selectedDate = document.getElementById("historyDate").value || todayStr(0);
+    renderAll();
   }
 
-  function delBill(id) {
-    db.bills = db.bills.filter(x => x.id !== id);
-    persist();
+  function jumpDays(offset) {
+    selectedDate = todayStr(offset);
+    document.getElementById("historyDate").value = selectedDate;
+    renderAll();
+  }
+
+  function setFilter(f, btn) {
+    curFilter = f;
+    document.querySelectorAll(".fl-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const box = document.getElementById("historyList");
+    const daySales = app.sales.filter(s => s.date === selectedDate);
+    const dayVendors = app.vendors.filter(v => v.date === selectedDate);
+
+    let combined = [];
+    if (curFilter === "ALL" || curFilter === "Cash" || curFilter === "Udhar") {
+      daySales
+        .filter(s => curFilter === "ALL" ? true : s.mode === curFilter)
+        .forEach(s => combined.push({ kind: "sale", id: s.id, title: `${s.label} (${s.qty}x)`, sub: `${s.cat} • ${s.time}`, amt: s.total, tag: s.mode, cls: s.mode === "Cash" ? "p-cash" : "p-udhar" }));
+    }
+    if (curFilter === "ALL" || curFilter === "Vendor") {
+      dayVendors.forEach(v => combined.push({ kind: "vendor", id: v.id, title: `Vendor: ${v.vendor}`, sub: `${v.status} • ${v.time}`, amt: v.total, tag: "Vendor", cls: "p-vendor" }));
+    }
+
+    if (!combined.length) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:0.74rem; text-align:center; padding:8px;">${selectedDate} ke liye koi record nahi</p>`;
+      return;
+    }
+
+    box.innerHTML = combined.map(it => `
+      <div class="row-item">
+        <div>
+          <strong>${it.title}</strong>
+          <span>${it.sub}</span><br>
+          <span class="pill ${it.cls}">${it.tag}</span>
+        </div>
+        <div style="text-align:right;">
+          <strong>Rs. ${it.amt.toLocaleString()}</strong>
+          <button class="btn btn-ghost" style="padding:2px 6px; font-size:0.64rem; color:var(--rose); margin-top:2px;" onclick="delRecord('${it.kind}', ${it.id})">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function delRecord(kind, id) {
+    if (kind === "sale") app.sales = app.sales.filter(x => x.id !== id);
+    else app.vendors = app.vendors.filter(x => x.id !== id);
+    saveState();
+  }
+
+  function renderAll() {
+    applyBranding();
+    document.getElementById("activeDateChip").textContent = `Date: ${selectedDate}`;
+
+    const daySales = app.sales.filter(s => s.date === selectedDate);
+    const dayVendors = app.vendors.filter(v => v.date === selectedDate);
+
+    let totalSale = 0, cashSale = 0, udharSale = 0, vendorSum = 0;
+    daySales.forEach(s => {
+      totalSale += s.total;
+      if (s.mode === "Cash") cashSale += s.total;
+      else udharSale += s.total;
+    });
+    dayVendors.forEach(v => vendorSum += v.total);
+
+    document.getElementById("kTotal").textContent = "Rs. " + totalSale.toLocaleString();
+    document.getElementById("kCash").textContent = "Rs. " + cashSale.toLocaleString();
+    document.getElementById("kUdhar").textContent = "Rs. " + udharSale.toLocaleString();
+    document.getElementById("kVendor").textContent = "Rs. " + vendorSum.toLocaleString();
+
+    renderHistory();
+
+    const adminBox = document.getElementById("adminDataList");
+    const udharRows = app.sales.filter(s => s.mode === "Udhar");
+    adminBox.innerHTML = `
+      <div class="ctrl-card">
+        <strong style="color:var(--rose); font-size:0.78rem; display:block; margin-bottom:6px;">Customer Udhar (${udharRows.length})</strong>
+        ${udharRows.length ? udharRows.map(u => `
+          <div class="row-item">
+            <div><strong>${u.label}</strong><span>${u.date} • Rs. ${u.total.toLocaleString()}</span></div>
+            <button class="btn btn-emerald" onclick="markSaleCash(${u.id})">Cash</button>
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:0.72rem;">Koi udhar nahi</p>`}
+      </div>
+      <div class="ctrl-card">
+        <strong style="color:var(--sky); font-size:0.78rem; display:block; margin-bottom:6px;">Vendor Bills (${app.vendors.length})</strong>
+        ${app.vendors.length ? app.vendors.map(v => `
+          <div class="row-item">
+            <div><strong>${v.vendor}</strong><span>${v.date} • ${v.status} • Rs. ${v.total.toLocaleString()}</span></div>
+            ${v.status === "Due" ? `<button class="btn btn-sky" onclick="markVendorPaid(${v.id})">Paid</button>` : `<span class="pill p-cash">Paid</span>`}
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:0.72rem;">Koi vendor bill nahi</p>`}
+      </div>
+    `;
+    updateClockAndLock();
+  }
+
+  function markSaleCash(id) {
+    const s = app.sales.find(x => x.id === id);
+    if (s) { s.mode = "Cash"; saveState(); }
+  }
+
+  function markVendorPaid(id) {
+    const v = app.vendors.find(x => x.id === id);
+    if (v) { v.status = "Paid"; saveState(); }
   }
 
   function openAdmin() {
-    document.getElementById("adminModal").classList.add("show");
-    document.getElementById("loginView").style.display = "block";
-    document.getElementById("dashView").style.display = "none";
-    document.getElementById("passField").value = "";
-    document.getElementById("passErr").style.display = "none";
+    document.getElementById("adminModal").classList.add("open");
+    document.getElementById("adminAuth").style.display = "block";
+    document.getElementById("adminControls").style.display = "none";
+    document.getElementById("adminPass").value = "";
+    document.getElementById("adminErr").style.display = "none";
   }
-  function closeAdmin() { document.getElementById("adminModal").classList.remove("show"); }
-  function checkPass() {
-    const v = document.getElementById("passField").value.trim();
-    if (v === (db.pass || DEF_PASS) || v === "12345678910") {
-      document.getElementById("loginView").style.display = "none";
-      document.getElementById("dashView").style.display = "block";
+
+  function closeAdmin() {
+    document.getElementById("adminModal").classList.remove("open");
+  }
+
+  function loginAdmin() {
+    const p = document.getElementById("adminPass").value.trim();
+    if (p === (app.pass || DEF_PASS) || p === "12345678910") {
+      document.getElementById("adminAuth").style.display = "none";
+      document.getElementById("adminControls").style.display = "block";
+      applyBranding();
     } else {
-      document.getElementById("passErr").style.display = "block";
+      document.getElementById("adminErr").style.display = "block";
     }
   }
-  function openTab(id, btn) {
-    document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     document.getElementById(id).classList.add("active");
     btn.classList.add("active");
   }
-  function saveNewPass() {
-    const np = document.getElementById("newPassInput").value.trim();
-    if (!np) return;
-    db.pass = np;
-    document.getElementById("newPassInput").value = "";
-    persist();
-    alert("Password update ho gaya.");
+
+  function start24h() { app.subActive = true; app.locked = false; app.expiresAt = Date.now() + H24; saveState(); }
+  function addMonths(m) {
+    const base = Math.max(Date.now(), app.expiresAt || Date.now());
+    const next = base + (m * MO);
+    app.expiresAt = next;
+    app.subActive = next > Date.now();
+    app.locked = next <= Date.now();
+    saveState();
   }
-  function dlBackup() {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  function doLock() { app.locked = true; saveState(); }
+  function doUnlock() {
+    app.locked = false;
+    app.subActive = true;
+    if (!app.expiresAt || Date.now() >= app.expiresAt) app.expiresAt = Date.now() + H24;
+    saveState();
+  }
+  function setActive(on) {
+    app.subActive = on;
+    if (on) { app.locked = false; if (!app.expiresAt || Date.now() >= app.expiresAt) app.expiresAt = Date.now() + H24; }
+    saveState();
+  }
+  function changePass() {
+    const np = document.getElementById("newPass").value.trim();
+    if (!np) return;
+    app.pass = np;
+    document.getElementById("newPass").value = "";
+    saveState();
+  }
+  function backupData() {
+    const blob = new Blob([JSON.stringify(app, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "Al_Madina_VVIP_Backup.json";
+    a.download = "Al_Madina_POS_Backup.json";
     a.click();
   }
-  function resetShift() {
-    if (!confirm("24h shift aur bills reset karein?")) return;
-    db.bills = [];
-    db.shiftStart = Date.now();
-    persist();
+  function wipeAll() {
+    if (!confirm("Saara data reset karein?")) return;
+    app.sales = [];
+    app.vendors = [];
+    saveState();
   }
 
-  renderLines();
-  render();
+  document.getElementById("historyDate").value = selectedDate;
+  updateSummary();
+  renderAll();
 </script>
 </body>
 </html>
